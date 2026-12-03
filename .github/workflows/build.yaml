@@ -5,23 +5,22 @@ on: [push, pull_request]
 jobs:
   build-cmake:
     runs-on: ${{ matrix.os }}
+    env:
+      # The pinned cpp_redis and GoogleTest projects still declare CMake <3.5.
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     strategy:
       matrix:
-        os: [ubuntu-latest, macOS-latest, windows-latest, ubuntu-18.04]
+        os: [ubuntu-latest, macos-15-intel, windows-2022]
         include:
         - os: ubuntu-latest
-          cmake-args: -G "Unix Makefiles"
+          cmake-args: -G "Unix Makefiles" -DCMAKE_CXX_FLAGS=-Wno-error=maybe-uninitialized
           build-args: --parallel
           package-file: teeworlds-*-linux_x86_64.tar.xz
-        - os: ubuntu-18.04
-          cmake-path: /usr/bin/
-          cmake-args: -G "Unix Makefiles"
-          package-file: teeworlds-*-linux_x86_64.tar.xz
-        - os: macOS-latest
+        - os: macos-15-intel
           cmake-args: -G "Unix Makefiles"
           build-args: --parallel
           package-file: teeworlds-*-osx.tar.xz
-        - os: windows-latest
+        - os: windows-2022
           cmake-args: -G "Visual Studio 17 2022" -A x64
           package-file: teeworlds-*-win64.zip
 
@@ -41,7 +40,7 @@ jobs:
         sudo apt-get install pkg-config cmake libfreetype6-dev libsdl2-dev -y
 
     - name: Prepare MacOS
-      if: contains(matrix.os, 'macOS')
+      if: startsWith(matrix.os, 'macos-')
       run: |
         brew update
         brew install pkg-config sdl2
@@ -79,7 +78,7 @@ jobs:
         mv ${{ matrix.package-file }} artifacts
 
     - name: Upload Artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: zCatch-${{ matrix.os }}
         path: release/artifacts
