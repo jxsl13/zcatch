@@ -39,12 +39,6 @@ jobs:
         sudo apt-get update -y
         sudo apt-get install pkg-config cmake libfreetype6-dev libsdl2-dev -y
 
-    - name: Prepare MacOS
-      if: startsWith(matrix.os, 'macos-')
-      run: |
-        brew update
-        brew install pkg-config sdl2
-
     - name: Build in debug mode
       run: |
         mkdir debug
